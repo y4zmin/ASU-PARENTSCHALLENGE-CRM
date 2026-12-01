@@ -511,3 +511,82 @@ Tables and empty messages come from attendance.css.
 #reports-section .report-table td {
   color: inherit;
 }
+
+
+/* the Printed on line only shows on paper */
+#reports-section .print-only {
+  display: none;
+}
+
+/* disabled Print button when no families match */
+.report-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* printing the report: only the report, on one letter page */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  /* hide the rest of the dashboard */
+  body.printing-report .header,
+  body.printing-report .welcome-title,
+  body.printing-report nav,
+  body.printing-report #events-dashboard,
+  body.printing-report #staff-attendance-section,
+  body.printing-report #session-roster-section,
+  body.printing-report #session-documents-section,
+  body.printing-report #reports-section .no-print {
+    display: none !important;
+  }
+
+  body.printing-report #reports-section {
+    display: block !important;
+  }
+
+  body.printing-report #reports-section .print-only {
+    display: block;
+  }
+
+  /* keep the chart colors on paper */
+  body.printing-report #reports-section * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-report .report-eyebrow {
+    margin: 0 0 8px;
+    color: #5b6573;
+    font-size: 9pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* charts side by side, a bit smaller to fit */
+  body.printing-report .chart-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  body.printing-report .chart-panel,
+  body.printing-report .numbers-section {
+    break-inside: avoid;
+  }
+
+  body.printing-report .bar-row {
+    grid-template-columns: 80px 1fr 110px;
+    font-size: 9pt;
+  }
+
+  body.printing-report .ring-wrap {
+    zoom: 0.75;
+  }
+
+  body.printing-report .report-table {
+    font-size: 9pt;
+  }
+}

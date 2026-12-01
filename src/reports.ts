@@ -220,6 +220,11 @@ function familyWord(count: number): string {
   return count + ' families'
 }
 
+// today's date, like November 30, 2026, for the top of the printout
+function today(): string {
+  return new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+}
+
 // gets every program year in the data; newest first
 function getProgramYears(): string[] {
   const years: string[] = []
@@ -573,7 +578,6 @@ function downloadCsv(fileName: string, rows: (string | number)[][]): void {
     csv += cells.join(',') + '\r\n'
   }
 
-  // the \uFEFF at the start tells Excel the file is UTF-8, so names with accents show up right
   const file = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(file)
 
@@ -672,6 +676,18 @@ function exportFamilyList(): void {
   downloadCsv('families-served-list-' + year + '.csv', rows)
 }
 
+// prints only the report; the printing-report class tells the print styles to hide everything else
+function printReport(): void {
+  closeExportMenu()
+  document.body.classList.add('printing-report')
+  window.print()
+}
+
+// puts the page back to normal after printing
+function stopPrinting(): void {
+  document.body.classList.remove('printing-report')
+}
+
 // shows the Families Served report for the picked filters
 function showFamiliesServed(): void {
   const year = pickedValue('#report-year')
@@ -691,8 +707,9 @@ function showFamiliesServed(): void {
     groupLabel = 'Status'
   }
 
-  // nothing to export when no families match
+  // nothing to export or print when no families match
   document.querySelector<HTMLElement>('#export-menu summary')!.classList.toggle('disabled', shownRows.length === 0)
+  document.querySelector<HTMLButtonElement>('#report-print')!.disabled = shownRows.length === 0
 
   if (shownRows.length === 0) {
     reportContent.innerHTML = '<p class="empty-state">No families match these filters. Try "Clear filters".</p>'
@@ -700,6 +717,7 @@ function showFamiliesServed(): void {
   }
 
   reportContent.innerHTML = `
+    <p class="print-only report-eyebrow">Parents Challenge · Families Served · Printed ${today()}</p>
     ${headline(year, total, countCounties(shownRows))}
     <div class="chart-grid">
       ${breakdownChart(shownGroups, groupLabel)}
@@ -782,6 +800,8 @@ async function startReportsTab(): Promise<void> {
       </div>
 
       <div class="toolbar-actions">
+        <button type="button" id="report-print" class="report-action">Print</button>
+
         <details id="export-menu" class="export-menu">
           <summary class="report-action primary">Export to Excel</summary>
           <div class="export-options">
@@ -814,6 +834,10 @@ async function startReportsTab(): Promise<void> {
   document.querySelector<HTMLButtonElement>('#export-summary')!.addEventListener('click', exportSummary)
   document.querySelector<HTMLButtonElement>('#export-list')!.addEventListener('click', exportFamilyList)
   document.addEventListener('click', handlePageClick)
+
+  // print button
+  document.querySelector<HTMLButtonElement>('#report-print')!.addEventListener('click', printReport)
+  window.addEventListener('afterprint', stopPrinting)
 }
 
 // open/close the reports tab
