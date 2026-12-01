@@ -308,12 +308,30 @@ Tables and empty messages come from attendance.css.
   position: relative;
   width: 200px;
   height: 200px;
-  border-radius: 50%;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
 
-/* white middle that turns the circle into a ring */
+/* the ring itself: a light circle with the dark part drawn on top */
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ring-arc {
+  fill: none;
+  stroke-width: 30;
+}
+
+.ring-arc.attended {
+  stroke: var(--chart-attended);
+}
+
+.ring-arc.not-yet {
+  stroke: var(--chart-not-yet);
+}
+
+/* white middle with the percent */
 .ring-hole {
   position: absolute;
   inset: 30px;
@@ -335,12 +353,6 @@ Tables and empty messages come from attendance.css.
 .ring-label {
   margin-top: 4px;
   font-size: 14px;
-  color: var(--text-muted);
-}
-
-.report-footnote {
-  margin: -8px 0 0;
-  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -481,6 +493,96 @@ Tables and empty messages come from attendance.css.
   text-align: center;
 }
 
+/* Parent Engagement: progress steps from darkest (finished) to lightest (not started) */
+.bar-part.level-1 {
+  background-color: #394761;
+}
+
+.bar-part.level-2 {
+  background-color: #5d6c88;
+}
+
+.bar-part.level-3 {
+  background-color: #8f9db3;
+}
+
+.bar-part.level-4 {
+  background-color: #c3ccd9;
+}
+
+/* empty bars still show a faint track, so 0 doesn't look missing */
+.bar-chart .bar-track:empty {
+  background-color: #f1f3f6;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Parent Engagement: one column per month */
+.column-chart {
+  display: flex;
+  align-items: stretch;
+  height: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.column-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #394761;
+}
+
+/* the bar grows up from the bottom of this space */
+.column-track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.column-bar {
+  width: min(56px, 70%);
+  min-height: 2px;
+  background-color: var(--chart-attended);
+  border-radius: 4px 4px 0 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.column-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* bars sit in the middle of their box when the box next to them is taller */
+.chart-panel .bar-chart {
+  flex: 1;
+  justify-content: center;
+}
+
+/* outline only for keyboard users, not after a mouse click */
+.report-tab:focus,
+.report-action:focus {
+  outline: none;
+}
+
+.report-tab:focus-visible,
+.report-action:focus-visible {
+  outline: 2px solid #394761;
+  outline-offset: 2px;
+}
+
 /* the Printed on line only shows on paper */
 #reports-section .print-only {
   display: none;
@@ -545,8 +647,21 @@ Tables and empty messages come from attendance.css.
     break-inside: avoid;
   }
 
+  body.printing-report .report-content {
+    gap: 14px;
+  }
+
+  body.printing-report .chart-panel {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  body.printing-report .bar-chart {
+    gap: 10px;
+  }
+
   body.printing-report .bar-row {
-    grid-template-columns: 80px 1fr 110px;
+    grid-template-columns: 110px 1fr 120px;
     font-size: 9pt;
   }
 
@@ -556,5 +671,14 @@ Tables and empty messages come from attendance.css.
 
   body.printing-report .report-table {
     font-size: 9pt;
+  }
+
+  body.printing-report .report-table th,
+  body.printing-report .report-table td {
+    padding: 6px 10px;
+  }
+
+  body.printing-report .column-chart {
+    height: 120px;
   }
 }
