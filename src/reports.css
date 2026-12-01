@@ -198,12 +198,6 @@ Tables and empty messages come from attendance.css.
   color: #394761;
 }
 
-.panel-heading p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 /* legend: small colored square beside plain text */
 .chart-legend {
   display: flex;
@@ -370,16 +364,7 @@ Tables and empty messages come from attendance.css.
   }
 }
 
-
-/* toolbar: filters on the left, Export to Excel on the right */
-.report-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
+/* Print and Export to Excel on the right of the toolbar */
 .toolbar-actions {
   display: flex;
   gap: 8px;
@@ -434,7 +419,7 @@ Tables and empty messages come from attendance.css.
   width: 260px;
   padding: 6px;
   background: #fff;
-  border: 1px solid #d5dbe3;
+  border: 1px solid var(--panel-border);
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
@@ -464,25 +449,15 @@ Tables and empty messages come from attendance.css.
 
 .export-options span {
   display: block;
-  color: #5b6573;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
-/* numbers table under the charts */
-.numbers-section {
-  margin-top: 24px;
-}
-
+/* summary table under the charts */
 .numbers-section h3 {
-  margin: 0;
+  margin: 0 0 10px;
   color: var(--chart-attended);
-  font-size: 15px;
-}
-
-.numbers-section > p {
-  margin: 2px 0 10px;
-  color: #5b6573;
-  font-size: 12px;
+  font-size: 17px;
 }
 
 /* Total row stands out at the bottom */
@@ -490,7 +465,6 @@ Tables and empty messages come from attendance.css.
   border-top: 2px solid var(--chart-attended);
   font-weight: 700;
 }
-
 
 /* County a bit wider, every number column the same width, so the gaps are even */
 #reports-section .report-table {
@@ -506,12 +480,6 @@ Tables and empty messages come from attendance.css.
 #reports-section .report-table td:not(:first-child) {
   text-align: center;
 }
-
-/* same color for every number; the attendance table colors some columns */
-#reports-section .report-table td {
-  color: inherit;
-}
-
 
 /* the Printed on line only shows on paper */
 #reports-section .print-only {
@@ -559,7 +527,7 @@ Tables and empty messages come from attendance.css.
 
   body.printing-report .report-eyebrow {
     margin: 0 0 8px;
-    color: #5b6573;
+    color: var(--text-muted);
     font-size: 9pt;
     letter-spacing: 0.04em;
     text-transform: uppercase;

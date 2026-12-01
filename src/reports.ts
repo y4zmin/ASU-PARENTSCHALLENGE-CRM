@@ -390,6 +390,12 @@ function headline(year: string, total: GroupSummary, counties: number): string {
     noun = 'family'
   }
 
+  // only say what the filters are when one is on
+  let filtersLine = ''
+  if (pickedValue('#report-county') !== 'all' || pickedValue('#report-status') !== 'all') {
+    filtersLine = '<p class="headline-filters">' + escapeHtml(filtersInWords()) + '</p>'
+  }
+
   return `
     <section class="report-headline">
       <p class="headline-number">${total.families}</p>
@@ -398,7 +404,7 @@ function headline(year: string, total: GroupSummary, counties: number): string {
         <p class="headline-sentence">
           ${countyWords} · ${total.attended} of ${total.families} came to at least one session
         </p>
-        <p class="headline-filters">${escapeHtml(filtersInWords())}</p>
+        ${filtersLine}
       </div>
     </section>
   `
@@ -444,10 +450,7 @@ function breakdownChart(groups: GroupSummary[], groupLabel: string): string {
   return `
     <section class="chart-panel">
       <div class="panel-heading">
-        <div>
-          <h3>Families by ${groupLabel.toLowerCase()}</h3>
-          <p>Each bar is one ${groupLabel.toLowerCase()}, split by whether the family has come to a session yet.</p>
-        </div>
+        <h3>Families by ${groupLabel.toLowerCase()}</h3>
         <ul class="chart-legend">
           <li><span class="legend-key attended"></span>Attended</li>
           <li><span class="legend-key not-yet"></span>Not yet</li>
@@ -475,10 +478,7 @@ function participationChart(total: GroupSummary): string {
   return `
     <section class="chart-panel">
       <div class="panel-heading">
-        <div>
-          <h3>Participation</h3>
-          <p>Families who came to at least one session this year.</p>
-        </div>
+        <h3>Participation</h3>
       </div>
       <div class="ring-wrap">
         <div class="ring" style="background: conic-gradient(${ring});" role="img"
@@ -497,7 +497,7 @@ function participationChart(total: GroupSummary): string {
   `
 }
 
-// one row of the numbers table
+// one row of the summary table
 function numbersRow(group: GroupSummary, rowClass: string): string {
   const notYet = group.families - group.attended
 
@@ -514,7 +514,7 @@ function numbersRow(group: GroupSummary, rowClass: string): string {
   `
 }
 
-// the same numbers as the chart in a table, with a Total row at the bottom
+// the same numbers as the charts in a table, with a Total row at the bottom
 function numbersTable(groups: GroupSummary[], total: GroupSummary, groupLabel: string): string {
   let rows = ''
   for (const group of groups) {
@@ -523,8 +523,7 @@ function numbersTable(groups: GroupSummary[], total: GroupSummary, groupLabel: s
 
   return `
     <section class="numbers-section">
-      <h3>The numbers</h3>
-      <p>Everything in the charts above, plus parents and scholars served.</p>
+      <h3>Summary</h3>
       <div class="table-wrapper">
         <table class="attendance-table report-table">
           <thead>
@@ -578,6 +577,7 @@ function downloadCsv(fileName: string, rows: (string | number)[][]): void {
     csv += cells.join(',') + '\r\n'
   }
 
+  // the \uFEFF at the start tells Excel the file is UTF-8, so names with accents show up right
   const file = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(file)
 
@@ -724,7 +724,6 @@ function showFamiliesServed(): void {
       ${participationChart(total)}
     </div>
     ${numbersTable(shownGroups, total, groupLabel)}
-    <p class="report-footnote">"Attended" means the family came to at least one session in the program year.</p>
   `
 }
 
